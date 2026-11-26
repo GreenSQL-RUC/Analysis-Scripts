@@ -19,3 +19,6 @@ cache/cloudlab_compare_cache/
 
 # StackOverflow EXPLAIN ANALYZE plans from laptop2 plan_builder (81 MB) — cached locally, never committed
 cache/plans_cache/
+
+# large PostgreSQL-version warm step-up runs (gzipped) — cached locally, never committed (see version_compare.ipynb)
+cache/version_cache/
