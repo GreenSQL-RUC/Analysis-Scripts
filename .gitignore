@@ -22,3 +22,9 @@ cache/plans_cache/
 
 # large PostgreSQL-version warm step-up runs (gzipped) — cached locally, never committed (see version_compare.ipynb)
 cache/version_cache/
+
+# Python bytecode of gzdata.py
+__pycache__/
+
+# compare-session runs from laptop 1 (gzipped) — cached locally, never committed (see compare_v4.ipynb, cstate_compare.ipynb)
+cache/compare_runs_cache/
