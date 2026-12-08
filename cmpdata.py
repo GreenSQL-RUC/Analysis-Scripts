@@ -32,8 +32,8 @@ HOST = ("laptop1", "192.168.1.42")
 SSH_USER, SSH_PASS = "user01", "a"               # demo credential
 REMOTE_LOGS = "/home/user01/GreenSQL/logs"
 REMOTE_WS = REMOTE_LOGS + "/compare/warm_stepup"
-RUN_RE = re.compile(r"^(?P<smoke>smoke_)?compare_(?P<host>[a-z0-9]+)_(?:pg(?P<pg>\d+)_)?(?:smt_(?P<smt>on|off)_)?"
-                    r"(?:cst_(?P<cst>.+?)_)?(?P<session>[a-z0-9]+)_(?P<ts>\d{8}T\d{6}Z)$")
+RUN_RE = re.compile(r"^(?P<smoke>smoke_)?compare_(?P<host>[a-z0-9]+)_(?:pg(?P<pg>\d+)_)?(?:jit_(?P<jit>on|off)_)?"
+                    r"(?:smt_(?P<smt>on|off)_)?(?:cst_(?P<cst>.+?)_)?(?P<session>[a-z0-9]+)_(?P<ts>\d{8}T\d{6}Z)$")
 DB = "stackoverflow_1gb"
 CACHE = Path("cache/compare_runs_cache")
 ROUND = 54                                       # entries per round (50 queries + 4 probes)
@@ -66,7 +66,7 @@ def style():
 LIST_CMD = ("cd " + REMOTE_WS + " 2>/dev/null || exit 0; for d in *compare_*/; do d=${d%/}; "
             "t=$(ls \"$d\"/query_timing_*.csv* 2>/dev/null | head -1); [ -n \"$t\" ] || continue; "
             "f=0; [ -f \"$d/summary.txt\" ] && f=1; printf '%s\\t%s\\t%s\\n' \"$d\" \"$f\" \"$(stat -c %Y \"$t\")\"; done")
-EXTRA = ["compare/console_v4_s2.log", "compare/console_cst_idle.log", "cstate_check", "smt_cstate_check"]   # under logs/, for both notebooks
+EXTRA = ["compare/console_v4_s2.log", "compare/console_v4_s3_jitswap.log", "compare/console_cst_idle.log", "cstate_check", "smt_cstate_check"]   # under logs/, for both notebooks
 
 
 def _ssh():
@@ -142,7 +142,7 @@ def available(fetch=True, verbose=True):
             rows.append(dict(run=p.parent.name, finished=c["finished"], mtime=c["mtime"]))
     t = pd.DataFrame(rows, columns=["run", "finished", "mtime"])
     t = t[t["run"].map(lambda r: (CACHE / r / ".fetched").exists())]
-    for k in ["smoke", "pg", "smt", "cst", "session", "ts"]:
+    for k in ["smoke", "pg", "jit", "smt", "cst", "session", "ts"]:
         t[k] = t["run"].map(lambda r: RUN_RE.match(r)[k])
     t["smoke"] = t["smoke"].notna()
     if verbose:
