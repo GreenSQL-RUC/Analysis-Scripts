@@ -9,7 +9,8 @@ general trend, fixed cost, planning time, power by workers).
     R, VERSIONS, COMMON = D["R"], D["VERSIONS"], D["COMMON"]
 
 Runs are the folders logs/warm_stepup/so_uniform_1_16_r<R>_pg<V>_<ts> on both laptops (laptop 2 runs the benchmark,
-laptop 1 holds the committed, gzipped copies). Per version the newest finished run is used, else the newest one.
+laptop 1 holds the committed, gzipped copies). Per version the run in DEFAULT_SELECT (all on the MSR reader), else
+the newest finished run, else the newest one; a notebook's RUN_SELECT overrides both.
 A finished run is fetched once into cache/version_cache/ (git-ignored, CSVs gzipped); a run in progress is fetched
 again on every load. Without a connection the cache is used.
 """
@@ -35,6 +36,9 @@ CACHE = Path("cache/version_cache")
 FETCH_CONSOLE = False                            # console.log is large and not needed
 TIMEOUT_S = 14.5                                 # a failed batch this long hit the 15 s statement timeout
 STATEMENT_TIMEOUT_S = 15.0
+# runs used unless a notebook's RUN_SELECT names another: every version on the same RAPL reader (MSR). The PG 16 r5 run
+# (Oct, powercap reader) stays available for run-to-run and reader checks (version_reader.ipynb).
+DEFAULT_SELECT = {16: "so_uniform_1_16_r3_pg16_20261130T101030Z"}
 
 # reference categorical palette, fixed slot per major version (16 blue, 17 orange, 18 aqua, ...)
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
@@ -147,7 +151,7 @@ def available(remote=True):
 
 
 def select(avt, run_select=None):
-    run_select = run_select or {}
+    run_select = {**{v: r for v, r in DEFAULT_SELECT.items() if r in set(avt["run"])}, **(run_select or {})}
     return {int(pg): run_select.get(int(pg)) or g.sort_values(["finished", "ts"], ascending=False)["run"].iloc[0]
             for pg, g in avt.groupby("pg")}
 
